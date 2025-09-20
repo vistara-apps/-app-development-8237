@@ -1,99 +1,75 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { fetchWeatherData, fetchForecastData } from '../services/weatherService';
+import React, { createContext, useContext, useState, useEffect } from 'react'
 
-const WeatherContext = createContext();
+const WeatherContext = createContext()
 
 export const useWeather = () => {
-  const context = useContext(WeatherContext);
+  const context = useContext(WeatherContext)
   if (!context) {
-    throw new Error('useWeather must be used within a WeatherProvider');
+    throw new Error('useWeather must be used within a WeatherProvider')
   }
-  return context;
-};
+  return context
+}
+
+// Mock weather data for demo
+const mockWeatherData = {
+  current: {
+    location: 'San Francisco, CA',
+    temperature: 21,
+    condition: 'Partly Cloudy',
+    humidity: 65,
+    windSpeed: 12,
+    pressure: 1015,
+    visibility: 10,
+    uvIndex: 5,
+    icon: '02d'
+  },
+  forecast: [
+    { day: 'Mon', high: 23, low: 15, condition: 'Sunny', precipitation: 0 },
+    { day: 'Tue', high: 25, low: 17, condition: 'Partly Cloudy', precipitation: 10 },
+    { day: 'Wed', high: 22, low: 16, condition: 'Cloudy', precipitation: 30 },
+    { day: 'Thu', high: 19, low: 13, condition: 'Rainy', precipitation: 80 },
+    { day: 'Fri', high: 21, low: 14, condition: 'Partly Cloudy', precipitation: 20 },
+    { day: 'Sat', high: 24, low: 18, condition: 'Sunny', precipitation: 5 },
+    { day: 'Sun', high: 26, low: 19, condition: 'Sunny', precipitation: 0 }
+  ],
+  hourly: Array.from({ length: 24 }, (_, i) => ({
+    hour: i,
+    temperature: 15 + Math.sin(i * Math.PI / 12) * 8 + Math.random() * 3,
+    precipitation: Math.random() * 100,
+    windSpeed: 5 + Math.random() * 15
+  }))
+}
 
 export const WeatherProvider = ({ children }) => {
-  const [currentWeather, setCurrentWeather] = useState(null);
-  const [forecast, setForecast] = useState(null);
-  const [selectedLocation, setSelectedLocation] = useState({
-    name: 'New York',
-    lat: 40.7128,
-    lon: -74.0060
-  });
-  const [alerts, setAlerts] = useState([]);
-  const [scheduledTasks, setScheduledTasks] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [weatherData, setWeatherData] = useState(mockWeatherData)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
-  useEffect(() => {
-    if (selectedLocation) {
-      loadWeatherData();
-    }
-  }, [selectedLocation]);
-
-  const loadWeatherData = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchWeatherData = async (location) => {
+    setLoading(true)
+    setError(null)
+    
     try {
-      const [weatherData, forecastData] = await Promise.all([
-        fetchWeatherData(selectedLocation.lat, selectedLocation.lon),
-        fetchForecastData(selectedLocation.lat, selectedLocation.lon)
-      ]);
-      setCurrentWeather(weatherData);
-      setForecast(forecastData);
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      setWeatherData(mockWeatherData)
     } catch (err) {
-      setError('Failed to load weather data');
-      console.error('Weather data error:', err);
+      setError('Failed to fetch weather data')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
-
-  const addAlert = (alert) => {
-    const newAlert = {
-      ...alert,
-      id: Date.now(),
-      isActive: true,
-      createdAt: new Date()
-    };
-    setAlerts(prev => [...prev, newAlert]);
-  };
-
-  const removeAlert = (alertId) => {
-    setAlerts(prev => prev.filter(alert => alert.id !== alertId));
-  };
-
-  const addScheduledTask = (task) => {
-    const newTask = {
-      ...task,
-      id: Date.now(),
-      createdAt: new Date()
-    };
-    setScheduledTasks(prev => [...prev, newTask]);
-  };
-
-  const removeScheduledTask = (taskId) => {
-    setScheduledTasks(prev => prev.filter(task => task.id !== taskId));
-  };
+  }
 
   const value = {
-    currentWeather,
-    forecast,
-    selectedLocation,
-    setSelectedLocation,
-    alerts,
-    addAlert,
-    removeAlert,
-    scheduledTasks,
-    addScheduledTask,
-    removeScheduledTask,
+    weatherData,
     loading,
     error,
-    loadWeatherData
-  };
+    fetchWeatherData
+  }
 
   return (
     <WeatherContext.Provider value={value}>
       {children}
     </WeatherContext.Provider>
-  );
-};
+  )
+}

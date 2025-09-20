@@ -1,69 +1,73 @@
-import React from 'react';
-import { BarChart3, Calendar, Bell, TrendingUp, MapPin, Settings, HelpCircle } from 'lucide-react';
+import React from 'react'
+import { 
+  LayoutDashboard, 
+  Bell, 
+  Calendar, 
+  TrendingUp, 
+  MapPin,
+  Settings,
+  User
+} from 'lucide-react'
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
-  const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-    { id: 'scheduler', label: 'Scheduler', icon: Calendar },
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'alerts', label: 'Alerts', icon: Bell },
+    { id: 'scheduler', label: 'Scheduler', icon: Calendar },
     { id: 'trends', label: 'Trends', icon: TrendingUp },
-  ];
-
-  const bottomItems = [
-    { id: 'locations', label: 'Locations', icon: MapPin },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'help', label: 'Help', icon: HelpCircle },
-  ];
+  ]
 
   return (
-    <aside className="w-64 bg-surface border-r border-border flex flex-col">
-      {/* Main Navigation */}
-      <nav className="flex-1 p-4">
-        <div className="space-y-2">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors ${
-                  activeTab === item.id
-                    ? 'bg-primary text-white'
-                    : 'text-textSecondary hover:text-textPrimary hover:bg-surfaceLight'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Bottom Navigation */}
-      <div className="p-4 border-t border-border">
-        <div className="space-y-2">
-          {bottomItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors ${
-                  activeTab === item.id
-                    ? 'bg-primary text-white'
-                    : 'text-textSecondary hover:text-textPrimary hover:bg-surfaceLight'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+    <div className="w-64 bg-surface border-r border-border flex flex-col">
+      <div className="p-6 border-b border-border">
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+            <MapPin className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-textPrimary">AetherFlow</h1>
+            <p className="text-sm text-textSecondary">Weather Analytics</p>
+          </div>
         </div>
       </div>
-    </aside>
-  );
-};
 
-export default Sidebar;
+      <nav className="flex-1 p-4">
+        <ul className="space-y-2">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            return (
+              <li key={item.id}>
+                <button
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full flex items-center space-x-3 px-3 py-2 rounded-md transition-colors duration-200 ${
+                    activeTab === item.id
+                      ? 'bg-primary text-white'
+                      : 'text-textSecondary hover:text-textPrimary hover:bg-surfaceHover'
+                  }`}
+                >
+                  <Icon className="w-5 h-5" />
+                  <span className="font-medium">{item.label}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+
+      <div className="p-4 border-t border-border">
+        <div className="flex items-center space-x-3 p-3 rounded-md bg-surfaceHover">
+          <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+            <User className="w-4 h-4 text-white" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-medium text-textPrimary">Pro User</p>
+            <p className="text-xs text-textSecondary">user@example.com</p>
+          </div>
+          <Settings className="w-4 h-4 text-textSecondary" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default Sidebar

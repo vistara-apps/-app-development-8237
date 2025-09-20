@@ -1,103 +1,76 @@
-import React from 'react';
-import { MapPin, Zap, Cloud, Sun } from 'lucide-react';
+import React, { useEffect, useRef } from 'react'
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
 
 const WeatherMap = () => {
-  // Mock world map with weather indicators
-  const weatherPoints = [
-    { id: 1, x: '20%', y: '30%', type: 'storm', intensity: 'high' },
-    { id: 2, x: '45%', y: '25%', type: 'clear', intensity: 'low' },
-    { id: 3, x: '70%', y: '40%', type: 'cloudy', intensity: 'medium' },
-    { id: 4, x: '15%', y: '60%', type: 'storm', intensity: 'medium' },
-    { id: 5, x: '85%', y: '20%', type: 'clear', intensity: 'low' },
-  ];
+  const mapRef = useRef()
 
-  const getWeatherIcon = (type) => {
-    switch (type) {
-      case 'storm': return Zap;
-      case 'cloudy': return Cloud;
-      case 'clear': return Sun;
-      default: return Sun;
-    }
-  };
-
-  const getIntensityColor = (intensity) => {
-    switch (intensity) {
-      case 'high': return 'text-red-400';
-      case 'medium': return 'text-yellow-400';
-      case 'low': return 'text-green-400';
-      default: return 'text-gray-400';
-    }
-  };
+  // Fix for default markers in React Leaflet
+  useEffect(() => {
+    delete L.Icon.Default.prototype._getIconUrl
+    L.Icon.Default.mergeOptions({
+      iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+      iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+    })
+  }, [])
 
   return (
-    <div className="bg-surface rounded-lg p-6 shadow-card border border-border">
-      <div className="flex items-center justify-between mb-6">
+    <div className="card p-0 overflow-hidden h-80">
+      <div className="p-4 border-b border-border">
         <h3 className="text-lg font-semibold text-textPrimary">Global Weather Map</h3>
-        <div className="flex items-center gap-2 text-sm text-textSecondary">
-          <MapPin className="h-4 w-4" />
-          <span>Real-time conditions</span>
-        </div>
+        <p className="text-sm text-textSecondary">Real-time weather conditions worldwide</p>
       </div>
-
-      {/* World Map Container */}
-      <div className="relative bg-gradient-to-br from-blue-900/20 to-blue-700/20 rounded-lg h-64 md:h-80 overflow-hidden">
-        {/* Continents (simplified shapes) */}
-        <div className="absolute inset-0">
-          <svg viewBox="0 0 400 200" className="w-full h-full opacity-60">
-            {/* North America */}
-            <path d="M50 40 L120 35 L110 80 L60 85 Z" fill="rgba(34, 197, 94, 0.3)" />
-            {/* Europe */}
-            <path d="M140 30 L180 25 L175 60 L145 65 Z" fill="rgba(34, 197, 94, 0.3)" />
-            {/* Asia */}
-            <path d="M180 20 L320 25 L310 90 L185 85 Z" fill="rgba(34, 197, 94, 0.3)" />
-            {/* Africa */}
-            <path d="M140 60 L200 65 L190 140 L150 135 Z" fill="rgba(34, 197, 94, 0.3)" />
-            {/* South America */}
-            <path d="M70 90 L110 95 L100 160 L80 155 Z" fill="rgba(34, 197, 94, 0.3)" />
-            {/* Australia */}
-            <path d="M270 140 L320 145 L315 165 L275 160 Z" fill="rgba(34, 197, 94, 0.3)" />
-          </svg>
-        </div>
-
-        {/* Weather Points */}
-        {weatherPoints.map((point) => {
-          const Icon = getWeatherIcon(point.type);
-          const colorClass = getIntensityColor(point.intensity);
-          
-          return (
-            <div
-              key={point.id}
-              className="absolute transform -translate-x-1/2 -translate-y-1/2 animate-pulse"
-              style={{ left: point.x, top: point.y }}
-            >
-              <div className={`p-2 rounded-full bg-surface/80 border border-border ${colorClass}`}>
-                <Icon className="h-4 w-4" />
+      
+      <div className="h-64 relative">
+        <MapContainer
+          center={[37.7749, -122.4194]}
+          zoom={10}
+          style={{ height: '100%', width: '100%' }}
+          ref={mapRef}
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          />
+          <Marker position={[37.7749, -122.4194]}>
+            <Popup>
+              <div className="text-center">
+                <strong>San Francisco</strong><br />
+                21°C - Partly Cloudy<br />
+                Humidity: 65%
               </div>
-            </div>
-          );
-        })}
-
-        {/* Legend */}
-        <div className="absolute bottom-4 right-4 bg-surface/90 rounded-lg p-3 border border-border">
-          <div className="text-xs text-textSecondary mb-2">Weather Intensity</div>
-          <div className="flex gap-3 text-xs">
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 rounded-full bg-green-400"></div>
-              <span className="text-textSecondary">Low</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 rounded-full bg-yellow-400"></div>
-              <span className="text-textSecondary">Med</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 rounded-full bg-red-400"></div>
-              <span className="text-textSecondary">High</span>
-            </div>
+            </Popup>
+          </Marker>
+          <Marker position={[37.8044, -122.2712]}>
+            <Popup>
+              <div className="text-center">
+                <strong>Oakland</strong><br />
+                23°C - Sunny<br />
+                Humidity: 58%
+              </div>
+            </Popup>
+          </Marker>
+        </MapContainer>
+        
+        {/* Weather overlay indicators */}
+        <div className="absolute top-4 right-4 bg-surface/90 backdrop-blur-sm rounded-lg p-3 space-y-2">
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+            <span className="text-xs text-textSecondary">Rain</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+            <span className="text-xs text-textSecondary">Sunny</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-gray-500 rounded-full"></div>
+            <span className="text-xs text-textSecondary">Cloudy</span>
           </div>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default WeatherMap;
+export default WeatherMap
